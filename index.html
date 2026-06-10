@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sambung Ayat — Kenzo</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+    :root { --pink: #E8407A; --orange: #F47B20; --yellow: #F9C21A; --green: #8DC63F; --blue: #29ABE2; --purple: #7B5EA7; --bg: #FFF8F5; --text: #1A1A2E; --text2: #6B6B80; --border: rgba(0,0,0,0.08); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text); min-height: 100vh; }
+    .screen { display: none; } .screen.active { display: flex; flex-direction: column; }
+    
+    /* Tambahan CSS untuk fitur baru */
+    .wrong-answer-card { background: #fff; border: 1px solid var(--pink); border-radius: 12px; padding: 12px; margin: 5px 0; font-family: 'Amiri', serif; }
+</style>
+</head>
+<body>
+
+<div id="result" class="screen">
+    <div id="wrong-answers-review" style="width: 100%; max-width: 400px; margin: 20px auto; display:none;">
+        <h3 class="result-sub">Ayat untuk dipelajari lagi:</h3>
+        <div id="review-list"></div>
+    </div>
+    <button class="btn-replay" onclick="restartGame()">🔄 Main Lagi</button>
+</div>
+
+<script>
+// 1. Modul Audio
+const AudioEngine = {
+    benar: new Audio('./assets/audio/benar.mp3'),
+    salah: new Audio('./assets/audio/salah.mp3'),
+    play: function(type) {
+        if(this[type]) { this[type].currentTime = 0; this[type].play().catch(() => {}); }
+    }
+};
+
+// 2. State Tambahan untuk Review
+let wrongQuestions = []; 
+
+// Modifikasi selectAnswer
+function selectAnswer(btn, isAnswer, shuffled) {
+    if (answered) return;
+    answered = true;
+
+    const fb = document.getElementById('feedbackBox');
+    const allBtns = document.querySelectorAll('.opt-btn');
+
+    if (isAnswer) {
+        btn.classList.add('correct');
+        AudioEngine.play('benar'); // Suara Benar
+        score += 10; correct++;
+        // ... kode lama ...
+    } else {
+        btn.classList.add('wrong');
+        AudioEngine.play('salah'); // Suara Salah
+        wrong++;
+        // Simpan ke daftar review
+        wrongQuestions.push(questions[order[idx]]); 
+        // ... kode lama ...
+    }
+    // ...
+}
+
+// Modifikasi showResult
+function showResult() {
+    showScreen('result');
+    // ... kode lama ...
+    
+    const reviewDiv = document.getElementById('wrong-answers-review');
+    const reviewList = document.getElementById('review-list');
+    reviewList.innerHTML = '';
+    
+    if(wrongQuestions.length > 0) {
+        reviewDiv.style.display = 'block';
+        wrongQuestions.forEach(q => {
+            const div = document.createElement('div');
+            div.className = 'wrong-answer-card';
+            div.innerHTML = `<div style="color:var(--pink)">${q.guru} ...</div><div>Jawaban benar: <b>${q.options[q.answer]}</b></div>`;
+            reviewList.appendChild(div);
+        });
+    }
+}
+</script>
+</body>
+</html>
